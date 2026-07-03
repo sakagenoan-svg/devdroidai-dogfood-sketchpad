@@ -35,9 +35,11 @@ import com.dogfood.sketchpad.model.Tool
 fun SketchScreen() {
     var history by remember { mutableStateOf(SketchHistory()) }
     var current by remember { mutableStateOf<List<Pt>>(emptyList()) }
+    var currentColor by remember { mutableStateOf(Color(0xFF1E88E5)) }
 
     Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Sketchpad", style = MaterialTheme.typography.headlineSmall)
+        ColorPalette(onColorSelected = { color -> currentColor = color })
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -50,7 +52,7 @@ fun SketchScreen() {
                             val simplified = Geometry.simplify(current, epsilon = 2f)
                             history = SketchReducer.reduce(
                                 history,
-                                SketchAction.Commit(Tool.PEN, 0xFF1E88E5.toInt(), 6f, simplified),
+                                SketchAction.Commit(Tool.PEN, currentColor.value.toInt(), 6f, simplified),
                             )
                             current = emptyList()
                         },
@@ -61,7 +63,7 @@ fun SketchScreen() {
                 drawPath(stroke.points.toPath(), Color(stroke.colorArgb), style = DrawStroke(stroke.widthPx, cap = StrokeCap.Round))
             }
             if (current.size >= 2) {
-                drawPath(current.toPath(), Color(0xFF90CAF9), style = DrawStroke(6f, cap = StrokeCap.Round))
+                drawPath(current.toPath(), currentColor, style = DrawStroke(6f, cap = StrokeCap.Round))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
