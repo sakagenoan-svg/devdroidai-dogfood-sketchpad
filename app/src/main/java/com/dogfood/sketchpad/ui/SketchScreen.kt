@@ -35,6 +35,7 @@ import com.dogfood.sketchpad.model.Tool
 fun SketchScreen() {
     var history by remember { mutableStateOf(SketchHistory()) }
     var current by remember { mutableStateOf<List<Pt>>(emptyList()) }
+    var currentColor by remember { mutableStateOf(0xFF1E88E5.toInt()) }
 
     Column(modifier = Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Sketchpad", style = MaterialTheme.typography.headlineSmall)
@@ -50,7 +51,7 @@ fun SketchScreen() {
                             val simplified = Geometry.simplify(current, epsilon = 2f)
                             history = SketchReducer.reduce(
                                 history,
-                                SketchAction.Commit(Tool.PEN, 0xFF1E88E5.toInt(), 6f, simplified),
+                                SketchAction.Commit(Tool.PEN, currentColor, 6f, simplified),
                             )
                             current = emptyList()
                         },
